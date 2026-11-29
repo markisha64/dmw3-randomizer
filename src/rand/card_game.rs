@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use crate::{
     json::{CardGame, Randomizer},
@@ -86,24 +86,24 @@ fn boosters(objects: &mut Objects, rng: &mut Xoshiro256StarStar) {
     let pool = Vec::from_iter(1..315);
     for i in 0..objects.booster_data.modified.len() {
         for j in 0..6 {
-            let mut mapped: HashMap<u32, i32> = HashMap::new();
+            let mut mapped: BTreeSet<u32> = BTreeSet::new();
             let mut pool_cloned = pool.clone();
 
             for k in 0..16 {
-                mapped
-                    .entry(objects.booster_data_items.original[i * 16 * 6 + j * 16 + k])
-                    .and_modify(|counter| *counter += 1)
-                    .or_insert(1);
+                mapped.insert(objects.booster_data_items.original[i * 16 * 6 + j * 16 + k]);
             }
 
-            for key in mapped.keys() {
+            let mut replacements: BTreeMap<u32, u32> = BTreeMap::new();
+            for key in mapped {
                 let new_card =
                     pool_cloned.remove((rng.next_u64() % pool_cloned.len() as u64) as usize);
-                for k in 0..16 {
-                    if objects.booster_data_items.modified[i * 16 * 6 + j * 16 + k] == *key {
-                        objects.booster_data_items.modified[i * 16 * 6 + j * 16 + k] = new_card;
-                    }
-                }
+                replacements.insert(key, new_card);
+            }
+
+            for k in 0..16 {
+                let index = i * 16 * 6 + j * 16 + k;
+                let original = objects.booster_data_items.original[index];
+                objects.booster_data_items.modified[index] = replacements[&original];
             }
         }
     }
