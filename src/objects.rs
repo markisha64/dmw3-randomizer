@@ -15,6 +15,7 @@ use dmw3_structs::CardPricing;
 use dmw3_structs::CardShopData;
 use dmw3_structs::ComplexScriptConditionStep;
 use dmw3_structs::EnvironmentalOverride;
+use dmw3_structs::InnData;
 use dmw3_structs::MaskObject;
 use dmw3_structs::PartyExpBits;
 use dmw3_structs::QuestRange;
@@ -371,6 +372,7 @@ pub struct Objects {
     pub starting_folder: ObjectArray<u32>,
 
     pub item_shop_data: ObjectArray<ItemShopData>,
+    pub inn_data: ObjectArray<InnData>,
     pub move_data: ObjectArray<MoveData>,
     pub dv_cond: ObjectArray<DigivolutionConditions>,
     pub map_objects: Vec<MapObject>,
@@ -1988,6 +1990,28 @@ pub async fn read_objects(path: &PathBuf) -> anyhow::Result<Objects> {
         item_shop_data_arr.push(item_shop_data);
     }
 
+    // the signature is the first InnData entry: stage_id 522, name_idx 1, price 8
+    let inn_data_index = bufs
+        .main_buf
+        .windows(8)
+        .position(|window| -> bool { window == b"\x0a\x02\x00\x00\x01\x00\x08\x00" })
+        .context("Can't find inn data beginning")?;
+
+    let mut inn_data_reader = Cursor::new(&bufs.main_buf[inn_data_index..]);
+
+    let mut inn_data_arr: Vec<InnData> = Vec::new();
+
+    loop {
+        let inn_data = InnData::read(&mut inn_data_reader)?;
+
+        // the array is followed by unrelated data, the first invalid stage id marks the end
+        if inn_data.stage_id == 0 {
+            break;
+        }
+
+        inn_data_arr.push(inn_data);
+    }
+
     let card_shops_index = bufs
         .card_shops_buf
         .windows(8)
@@ -2459,6 +2483,12 @@ pub async fn read_objects(path: &PathBuf) -> anyhow::Result<Objects> {
         index: item_shop_data_index,
     };
 
+    let inn_data_object: ObjectArray<InnData> = ObjectArray {
+        original: inn_data_arr.clone(),
+        modified: inn_data_arr.clone(),
+        index: inn_data_index,
+    };
+
     let move_data_object: ObjectArray<MoveData> = ObjectArray {
         original: move_data_arr.clone(),
         modified: move_data_arr.clone(),
@@ -2523,6 +2553,7 @@ pub async fn read_objects(path: &PathBuf) -> anyhow::Result<Objects> {
         starting_folder: starting_folder_object,
 
         item_shop_data: item_shop_data_object,
+        inn_data: inn_data_object,
         move_data: move_data_object,
         dv_cond: dv_cond_object,
         map_objects,
@@ -2710,6 +2741,7 @@ pub async fn write_objects(path: &PathBuf, objects: &mut Objects) -> anyhow::Res
     objects
         .item_shop_data
         .write_buf(&mut objects.bufs.main_buf)?;
+    objects.inn_data.write_buf(&mut objects.bufs.main_buf)?;
     objects
         .card_shops
         .write_buf(&mut objects.bufs.card_shops_buf)?;
