@@ -13,6 +13,7 @@ Support is added for all 3 versions, if you notice any problems, fill out an iss
 - Randomized bosses
 - Randomized starting parties
 - Randomized shops and item prices
+- Randomized inn prices
 - Randomized learned moves
 - Randomized digivolutions
 - Randomized starting stats and affinities
