@@ -68,6 +68,10 @@ pub fn patch(
         item_box_conversations(preset, objects)?;
     }
 
+    if maps.inn_prices {
+        randomize_inn_prices(maps, objects, rng);
+    }
+
     if maps.fight_backgrounds {
         random_fight_backgrounds(preset, objects, rng);
     }
@@ -262,6 +266,18 @@ fn item_boxes(
     }
 
     Ok(())
+}
+
+fn randomize_inn_prices(maps: &Maps, objects: &mut Objects, rng: &mut Xoshiro256StarStar) {
+    let (min, max) = match maps.min_inn_price <= maps.max_inn_price {
+        true => (maps.min_inn_price, maps.max_inn_price),
+        false => (maps.max_inn_price, maps.min_inn_price),
+    };
+    let range = (max as i32 - min as i32 + 1) as u64;
+
+    for inn_data in &mut objects.inn_data.modified {
+        inn_data.price = (min as i32 + (rng.next_u64() % range) as i32) as i16;
+    }
 }
 
 fn item_box_conversations(preset: &Randomizer, objects: &mut Objects) -> anyhow::Result<()> {

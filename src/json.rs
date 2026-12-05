@@ -110,6 +110,12 @@ pub struct Maps {
     pub group_strategy: GroupStrategy,
     #[serde(default = "default_bool_false")]
     pub ironmon_charisma: bool,
+    #[serde(default = "default_bool_true")]
+    pub inn_prices: bool,
+    #[serde(default = "default_min_inn_price")]
+    pub min_inn_price: i16,
+    #[serde(default = "default_max_inn_price")]
+    pub max_inn_price: i16,
     #[serde(default = "default_bool_false")]
     pub music: bool,
     #[serde(default = "default_music_pool_overworld")]
@@ -450,6 +456,14 @@ fn default_min_auction_values() -> u32 {
 
 fn default_max_auction_values() -> u32 {
     10000
+}
+
+fn default_min_inn_price() -> i16 {
+    10
+}
+
+fn default_max_inn_price() -> i16 {
+    100
 }
 
 fn default_music_pool_overworld() -> MusicPool {

@@ -20,6 +20,9 @@ pub fn maps() -> Element {
     let bits_box_max = read_state.randomizer.maps.bits_box_max;
     let hidden_bits = read_state.randomizer.maps.hidden_bits;
     let ironmon_charisma = read_state.randomizer.maps.ironmon_charisma;
+    let inn_prices = read_state.randomizer.maps.inn_prices;
+    let min_inn_price = read_state.randomizer.maps.min_inn_price;
+    let max_inn_price = read_state.randomizer.maps.max_inn_price;
 
     let mobius_desert = read_state.randomizer.maps.mobius_desert;
     let mobius_desert_single_exit = read_state.randomizer.maps.mobius_desert_single_exit;
@@ -230,6 +233,41 @@ pub fn maps() -> Element {
                     tooltip: "Custom charisma values meant for ironmon",
                     onchange: move |x: bool| {
                         state.write().randomizer.maps.ironmon_charisma = x;
+                    }
+                }
+            }
+            div {
+                class: "flex flex-wrap items-center gap-x-5 gap-y-2",
+                checkbox::checkbox {
+                    label: "Inn prices",
+                    id: "maps.inn_prices",
+                    checked: inn_prices,
+                    disabled: !enabled,
+                    tooltip: "Randomize the price of every inn",
+                    onchange: move |x: bool| {
+                        state.write().randomizer.maps.inn_prices = x;
+                    }
+                }
+                number_field::number_field {
+                    label: "Min price",
+                    id: "maps.min_inn_price",
+                    min: 0,
+                    max: max_inn_price as i64,
+                    value: min_inn_price as i64,
+                    disabled: !enabled || !inn_prices,
+                    onchange: move |x: i64| {
+                        state.write().randomizer.maps.min_inn_price = x as i16;
+                    }
+                }
+                number_field::number_field {
+                    label: "Max price",
+                    id: "maps.max_inn_price",
+                    min: min_inn_price as i64,
+                    max: 32767,
+                    value: max_inn_price as i64,
+                    disabled: !enabled || !inn_prices,
+                    onchange: move |x: i64| {
+                        state.write().randomizer.maps.max_inn_price = x as i16;
                     }
                 }
             }
