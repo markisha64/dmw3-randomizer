@@ -35,3 +35,6 @@ dump
 
 # db
 db
+
+# local ROM paths for `make test`
+roms.env
