@@ -21,11 +21,11 @@ jobs:
       run: |
         sudo apt-get update -y
         sudo apt-get install -y build-essential ninja-build libatk1.0-dev libcairo2-dev libpango1.0-dev libgdk-pixbuf-2.0-dev libsoup-3.0-dev libjavascriptcoregtk-4.1-dev libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev libxdo-dev
-    - uses: actions/checkout@v6
+    - uses: actions/checkout@v7
       with:
         submodules: recursive
     - name: Cache
-      uses: actions/cache@v5
+      uses: actions/cache@v6
       with:
         path: |
           ~/.cargo
@@ -33,9 +33,9 @@ jobs:
         key: linux-cargo-${{ hashFiles('Cargo.lock') }}
         restore-keys: linux-cargo-${{ hashFiles('Cargo.lock') }}
     - name: Setup Node
-      uses: actions/setup-node@v4
+      uses: actions/setup-node@v7
       with:
-        node-version: 20
+        node-version: 24
         cache: npm
         cache-dependency-path: package-lock.json
     - name: Build Tailwind CSS
@@ -69,11 +69,11 @@ jobs:
     runs-on: windows-latest
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
       with:
         submodules: recursive
     - name: Cache
-      uses: actions/cache@v5
+      uses: actions/cache@v6
       with:
         path: |
           $HOME/.cargo
@@ -81,9 +81,9 @@ jobs:
         key: windows-cargo-${{ hashFiles('Cargo.lock') }}
         restore-keys: windows-cargo-${{ hashFiles('Cargo.lock') }}
     - name: Setup Node
-      uses: actions/setup-node@v4
+      uses: actions/setup-node@v7
       with:
-        node-version: 20
+        node-version: 24
         cache: npm
         cache-dependency-path: package-lock.json
     - name: Build Tailwind CSS
