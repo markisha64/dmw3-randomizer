@@ -33,11 +33,6 @@ Support is added for all 3 versions, if you notice any problems, fill out an iss
 
 [Releases](https://github.com/markisha64/dmw3-randomizer/releases) for Windows/Ubuntu, built by github CI
 
-## Requirements
-
-- libwebkit2gtk-4.1-dev (Linux only)
-- ~700MB of extra storage (for rom extracted files)
-
 ## Building from source
 
 1. **Prerequisites**: Make sure you have Rust installed on your system. If not, you can download and install it from [https://www.rust-lang.org/](https://www.rust-lang.org/).
@@ -72,6 +67,16 @@ Support is added for all 3 versions, if you notice any problems, fill out an iss
 
 
 6. **Play the Randomized ROM**: Once the randomization process is complete, you'll find the randomized ROM file in the designated output folder. Load the ROM in your favorite Digimon World 3 emulator to start your randomized adventure!
+
+## Linux Requirements
+
+The GUI is built with [Dioxus](https://dioxuslabs.com/) 0.5, which renders through the system WebView. On Linux this requires WebKitGTK 4.1 and xdotool. On Debian/Ubuntu:
+
+```shell
+sudo apt install libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev libxdo-dev build-essential curl wget file libssl-dev librsvg2-dev
+```
+
+For other distributions, install the equivalent WebKitGTK 4.1, GTK 3, libayatana-appindicator3, and xdotool development packages. Windows and macOS need no additional packages (WebView2 ships with modern Windows).
 
 ## Contributing
 
