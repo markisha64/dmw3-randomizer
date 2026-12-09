@@ -12,7 +12,6 @@ challenge run inspired by [The Pokemon IronMON Challenge](https://gist.github.co
 | Randomize the game | Randomize using this [Preset](https://github.com/markisha64/dmw3-randomizer/blob/ironmon/ironmon/preset.json)                              |
 | Single rookie      | You are to use a single rookie throughout the run, put the rest into storage after Tamer Genji, select it randomly at the start of the run |
 | Game Over          | If you game over, the run ends, and you must restart with a newly randomized game                                                          |
-| No Auctions        | Auctions give 11k bits with no real risk and as such are banned                                                                            |
 | No Save Scumming   | While you can save the game to continue later, saving and resetting for good training RNG etc. is not allowed                              |
 | No TNT Ball Abuse  | You aren't allowed to use TNT Ball on Galacticmon                                                                                          |
 | No Magasta Items   | You aren't allowed to pick up item boxes in Magasta                                                                                        | 
