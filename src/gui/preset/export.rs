@@ -18,7 +18,7 @@ pub fn export() -> Element {
                 id: "export",
                 class: theme::BTN_SECONDARY,
                 onclick: move |_| {
-                    let json_str = serde_json::to_string::<Preset>(&state).unwrap();
+                    let json_str = serde_json::to_string_pretty::<Preset>(&state).unwrap();
 
                     let mut file = File::create("preset.json").unwrap();
                     let _ = file.write(json_str.as_bytes());

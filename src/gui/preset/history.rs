@@ -171,7 +171,7 @@ pub fn history() -> Element {
                                                             show.set(false);
                                                             show_all.set(false);
                                                             eval(format!("document.getElementById(\"history_dialog\").close();").as_str());
-                                                            let json_str = serde_json::to_string::<Preset>(&entry.4).unwrap();
+                                                            let json_str = serde_json::to_string_pretty::<Preset>(&entry.4).unwrap();
 
                                                             let mut file = File::create("preset.json").unwrap();
                                                             let _ = file.write(json_str.as_bytes());
