@@ -100,11 +100,14 @@ impl Default for TextFileGroup {
     }
 }
 
-#[derive(Clone, Copy, Serialize, Deserialize)]
+#[derive(Clone, Serialize, Deserialize, Debug)]
 pub struct MusicSet {
-    pub sep_track: u16,
-    pub sep_file: u16,
-    pub index: usize,
+    // li indices
+    pub bank_sets: Vec<usize>,
+    pub bank: u16,
+    pub music: u16,
+    // music write instruction
+    pub music_index: usize,
 }
 
 pub const AUCTION_ITEMS_SETS: [u16; 16] = [
@@ -190,11 +193,16 @@ where
 impl WriteObjects for ObjectArray<MusicSet> {
     fn write_buf(&self, write_buf: &mut Vec<u8>) -> anyhow::Result<()> {
         let mut cursor = std::io::Cursor::new(write_buf);
+
         for set in &self.modified {
-            cursor.seek(std::io::SeekFrom::Start(set.index as u64))?;
-            set.sep_track.write_le(&mut cursor)?;
-            cursor.seek(std::io::SeekFrom::Start((set.index + 8) as u64))?;
-            set.sep_file.write_le(&mut cursor)?;
+            for idx in &set.bank_sets {
+                cursor.seek(std::io::SeekFrom::Start(*idx as u64))?;
+                set.bank.write_le(&mut cursor)?;
+            }
+
+            // - 4 bytes (li)
+            cursor.seek(std::io::SeekFrom::Start((set.music_index - 4) as u64))?;
+            set.music.write_le(&mut cursor)?;
         }
         Ok(())
     }
@@ -1035,6 +1043,67 @@ fn read_mask_objects(
     })
 }
 
+fn read_music_sets(
+    buf: &Vec<u8>,
+    sw: &[u8],
+    initsp_index: usize,
+    initp_end_index: usize,
+) -> Vec<MusicSet> {
+    let music_instruction = [0x40, 0x00, sw[0], sw[1]];
+
+    let bank_instruction = [0x3c, 0x00, sw[0], sw[1]];
+
+    let mut last_music_idx = None;
+
+    let music = buf[initsp_index..initp_end_index]
+        .chunks_exact(4)
+        .enumerate()
+        .filter(|(_, x)| *x == music_instruction)
+        .map(|(idx, _)| -> Option<MusicSet> {
+            let lower_bound = last_music_idx.unwrap_or(initsp_index);
+            let music = u16::from_le_bytes([
+                buf[initsp_index + idx * 4 - 4],
+                buf[initsp_index + idx * 4 - 4 + 1],
+            ]);
+            let index = initsp_index + idx * 4;
+
+            let first_bank_idx = buf[lower_bound..index - 4]
+                .chunks_exact(4)
+                .enumerate()
+                .rev()
+                .find(|(_, x)| *x == bank_instruction)
+                .map(|(idx, _)| idx)?;
+
+            let bank_li =
+                &buf[lower_bound + first_bank_idx * 4 - 4..lower_bound + first_bank_idx * 4];
+
+            let first_bank = u16::from_le_bytes([
+                buf[lower_bound + first_bank_idx * 4 - 4],
+                buf[lower_bound + first_bank_idx * 4 - 4 + 1],
+            ]);
+
+            let bank_sets = buf[lower_bound..index - 4]
+                .chunks_exact(4)
+                .enumerate()
+                .filter(|(_, x)| *x == bank_li)
+                .map(|(x, _)| lower_bound + x * 4)
+                .collect::<Vec<_>>();
+
+            last_music_idx = Some(index + 4);
+
+            Some(MusicSet {
+                bank_sets,
+                bank: first_bank,
+                music,
+                music_index: index,
+            })
+        })
+        .flatten()
+        .collect();
+
+    music
+}
+
 fn read_stage_overrides(
     buf: &Vec<u8>,
     stage: &Pointer,
@@ -1301,10 +1370,6 @@ async fn read_map_objects(
                 sw[1],
             ];
 
-            let sep_file_instruction = [0x40, 0x00, sw[0], sw[1]];
-
-            let sep_track_instruction = [0x3c, 0x00, sw[0], sw[1]];
-
             let talk_file_set = buf[initsp_index..initp_end_index]
                 .windows(4)
                 .position(|x| x == talk_file_instruction)?;
@@ -1468,25 +1533,7 @@ async fn read_map_objects(
                 read_environmentals(&buf, stage, sw, initsp_index, initp_end_index);
             let mask_objects_object =
                 read_mask_objects(&buf, stage, sw, initsp_index, initp_end_index);
-            let mut music = Vec::new();
-
-            for (idx, instruction) in buf[initsp_index..initp_end_index]
-                .windows(16)
-                .enumerate()
-                .filter(|(_, x)| {
-                    x[4..8] == sep_track_instruction && x[12..16] == sep_file_instruction
-                })
-            {
-                let sep_track = u16::from_le_bytes([instruction[0], instruction[1]]);
-
-                let sep_file = u16::from_le_bytes([instruction[8], instruction[9]]);
-
-                music.push(MusicSet {
-                    sep_track,
-                    sep_file,
-                    index: initsp_index + idx,
-                });
-            }
+            let music = read_music_sets(&buf, sw, initsp_index, initp_end_index);
 
             let music_object = ObjectArray {
                 original: music.clone(),

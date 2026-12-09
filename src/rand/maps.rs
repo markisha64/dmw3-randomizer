@@ -552,7 +552,7 @@ pub fn music_pool(objects: &mut Objects, music_pool: MusicPool) -> Vec<(u16, u16
     for map_object in &mut objects.map_objects {
         if music_pool != MusicPool::Battle {
             for music_set in &mut map_object.music.original {
-                pool.push((music_set.sep_track, music_set.sep_file));
+                pool.push((music_set.bank, music_set.music));
             }
         }
 
@@ -595,8 +595,8 @@ fn music(
         for music_set in &mut map_object.music.modified {
             let (sep_track, sep_file) = randomized.pop().context("missing seps")?;
 
-            music_set.sep_track = sep_track;
-            music_set.sep_file = sep_file;
+            music_set.bank = sep_track;
+            music_set.music = sep_file;
         }
     }
 
