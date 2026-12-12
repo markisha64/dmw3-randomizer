@@ -1,6 +1,5 @@
 {
   "randomizer": {
-    "seed": 1796852206,
     "shuffles": 5,
     "encounters": {
       "enabled": true,
